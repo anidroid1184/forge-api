@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Forge API — REST API FastAPI con JWT, CRUD, rate limiting y tests adversariales.">
+  <title>Forge API — Backend Python Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f0a;
+      --surface: #141a12;
+      --surface-2: #1c2418;
+      --border: #2a3824;
+      --text: #e8efe0;
+      --muted: #8fa882;
+      --ember: #e85d04;
+      --forge: #f48c06;
+      --spark: #ffba08;
+      --steel: #6c757d;
+      --glow: rgba(232, 93, 4, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(232, 93, 4, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(244, 140, 6, 0.08), transparent),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(145deg, var(--ember), var(--forge));
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--forge); }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .hero {
+      margin-bottom: 3rem;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      max-width: 640px;
+      color: var(--muted);
+    }
+
+    .hero p strong { color: var(--text); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--ember);
+      box-shadow: 0 0 20px rgba(232, 93, 4, 0.1);
+    }
+
+    .card h2 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--forge);
+      margin-bottom: 0.75rem;
+    }
+
+    .card ul {
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card li::before {
+      content: "▸ ";
+      color: var(--ember);
+    }
+
+    .card li { margin-bottom: 0.35rem; }
+
+    section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--spark);
+    }
+
+    .terminal {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .terminal-bar {
+      background: var(--surface);
+      padding: 0.6rem 1rem;
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+
+    .terminal pre {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      padding: 1.25rem;
+      overflow-x: auto;
+      color: #c5d4bc;
+      line-height: 1.7;
+    }
+
+    .terminal .prompt { color: var(--forge); }
+    .terminal .cmd { color: var(--text); }
+    .terminal .comment { color: var(--steel); }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--ember), var(--forge));
+      color: #0c0f0a;
+      box-shadow: 0 4px 16px var(--glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px var(--glow);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--forge);
+      color: var(--forge);
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--steel);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    footer a { color: var(--forge); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4rem; }
+      .hero p { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">⚒</div>
+      <div>
+        <h1>Forge <span>API</span></h1>
+        <p class="tagline">REST · FastAPI · JWT · Python backend portfolio</p>
+      </div>
+    </header>
+
+    <div class="hero">
+      <p>
+        <strong>API de demostración</strong> que forja credenciales seguras, notas con ownership
+        estricto y defensas probadas con tests adversariales. Pensada para mostrar competencias
+        de backend Python en entrevistas técnicas.
+      </p>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <h2>// Auth</h2>
+        <ul>
+          <li>Registro con validación de contraseña</li>
+          <li>Login JWT (python-jose + bcrypt)</li>
+          <li>Bearer en rutas protegidas</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>// CRUD</h2>
+        <ul>
+          <li>Notas con owner_id</li>
+          <li>404 uniforme anti-enumeration</li>
+          <li>Pydantic v2 strict</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>// Defense</h2>
+        <ul>
+          <li>Rate limiting (slowapi)</li>
+          <li>Tests de bypass y JWT roto</li>
+          <li>pre-commit: ruff, mypy, audit</li>
+        </ul>
+      </article>
+    </div>
+
+    <section>
+      <h2>Ejecutar localmente</h2>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+        </div>
+        <pre><span class="prompt">$</span> <span class="cmd">git clone https://github.com/anidroid1184/forge-api.git</span>
+<span class="prompt">$</span> <span class="cmd">cd forge-api && python -m venv .venv && source .venv/bin/activate</span>
+<span class="prompt">$</span> <span class="cmd">pip install -e ".[dev]"</span>
+<span class="prompt">$</span> <span class="cmd">cp .env.example .env</span>  <span class="comment"># editar SECRET_KEY</span>
+<span class="prompt">$</span> <span class="cmd">forge-api</span>
+<span class="comment"># → http://127.0.0.1:8000/docs</span></pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>Smoke test rápido</h2>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+        </div>
+        <pre><span class="prompt">$</span> <span class="cmd">curl -s http://127.0.0.1:8000/health | jq .status</span>
+<span class="comment"># "ok"</span>
+
+<span class="prompt">$</span> <span class="cmd">curl -s -X POST http://127.0.0.1:8000/api/v1/auth/register \</span>
+<span class="cmd">  -H "Content-Type: application/json" \</span>
+<span class="cmd">  -d '{"email":"demo@forge.local","password":"SecurePass1"}'</span>
+
+<span class="prompt">$</span> <span class="cmd">pytest -v</span>  <span class="comment"># suite adversarial</span></pre>
+      </div>
+    </section>
+
+    <div class="links">
+      <a class="btn btn-primary" href="https://github.com/anidroid1184/forge-api" target="_blank" rel="noopener">
+        Ver repositorio
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/anidroid1184/forge-api/blob/main/README.md" target="_blank" rel="noopener">
+        README completo
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/anidroid1184/forge-api/tree/main/docs" target="_blank" rel="noopener">
+        Documentación
+      </a>
+    </div>
+
+    <footer>
+      <p>MIT License · <a href="https://github.com/anidroid1184/forge-api">anidroid1184/forge-api</a></p>
+      <p>OpenAPI disponible en <code>/docs</code> cuando la API está en ejecución.</p>
+    </footer>
+  </div>
+</body>
+</html>
