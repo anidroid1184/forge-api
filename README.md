@@ -1,75 +1,75 @@
 # Forge API
 
-API REST en **FastAPI** pensada como pieza de portafolio de nivel intermedio para roles de backend Python. Demuestra autenticación JWT, CRUD con ownership, validación estricta con Pydantic v2, documentación OpenAPI y rate limiting.
+A REST API in **FastAPI**, designed as an intermediate-level portfolio piece for Python backend roles. It demonstrates JWT authentication, CRUD with ownership, strict validation with Pydantic v2, OpenAPI documentation and rate limiting.
 
-> **Demo en vivo (GitHub Pages):** [https://anidroid1184.github.io/forge-api/](https://anidroid1184.github.io/forge-api/)
-
----
-
-## Por qué existe este proyecto
-
-Los reclutadores y equipos técnicos suelen buscar evidencia concreta de que un candidato puede:
-
-- Diseñar APIs REST claras y versionadas
-- Implementar autenticación stateless (JWT) con hashing seguro de contraseñas
-- Aplicar autorización por recurso (cada usuario solo ve lo suyo)
-- Validar entradas y rechazar payloads maliciosos
-- Documentar decisiones de arquitectura y operación
-- Escribir tests que intentan **romper** el sistema, no solo cubrir el camino feliz
-
-Forge API condensa esas competencias en un repositorio pequeño pero completo.
+> **Live demo (GitHub Pages):** [https://anidroid1184.github.io/forge-api/](https://anidroid1184.github.io/forge-api/)
 
 ---
 
-## Stack técnico
+## Why this project exists
 
-| Capa | Tecnología |
+Recruiters and technical teams usually look for concrete evidence that a candidate can:
+
+- Design clear, versioned REST APIs
+- Implement stateless authentication (JWT) with secure password hashing
+- Apply authorization per resource (each user only sees their own)
+- Validate input and reject malicious payloads
+- Document architecture and operations decisions
+- Write tests that try to **break** the system, not just cover the happy path
+
+Forge API condenses those skills into a small but complete repository.
+
+---
+
+## Tech stack
+
+| Layer | Technology |
 |------|------------|
 | Framework | FastAPI ~0.115 |
-| Servidor | Uvicorn |
-| Validación | Pydantic v2 |
+| Server | Uvicorn |
+| Validation | Pydantic v2 |
 | Auth | python-jose (JWT) + passlib/bcrypt |
-| Persistencia | SQLAlchemy 2 + SQLite |
-| Rate limiting | slowapi (token bucket en memoria) |
+| Persistence | SQLAlchemy 2 + SQLite |
+| Rate limiting | slowapi (in-memory token bucket) |
 | Tests | pytest + httpx (TestClient) |
-| Calidad | ruff, mypy, detect-secrets, pip-audit |
+| Quality | ruff, mypy, detect-secrets, pip-audit |
 
 ---
 
-## Características principales
+## Main features
 
-### Autenticación JWT
-- Registro con validación de contraseña (longitud, mayúsculas/minúsculas, no solo numérica)
-- Login que devuelve `access_token` Bearer
-- Endpoints protegidos con dependencia `get_current_user`
+### JWT authentication
+- Sign-up with password validation (length, upper/lower case, not only numeric)
+- Login that returns a Bearer `access_token`
+- Endpoints protected with the `get_current_user` dependency
 
-### CRUD de notas con ownership
-- Cada nota pertenece a un usuario (`owner_id`)
-- Un usuario **nunca** puede leer, editar ni borrar notas ajenas (404, no 403, para no filtrar existencia)
+### Notes CRUD with ownership
+- Each note belongs to a user (`owner_id`)
+- A user can **never** read, edit or delete someone else's notes (404, not 403, to avoid revealing that they exist)
 
-### Validación Pydantic v2
-- Límites de longitud en título y contenido
-- Rechazo de campos extra (`extra="forbid"`)
-- Mensajes de error estructurados (422)
+### Pydantic v2 validation
+- Length limits on title and content
+- Extra fields are rejected (`extra="forbid"`)
+- Structured error messages (422)
 
 ### Rate limiting
-- Límite global configurable (`RATE_LIMIT_DEFAULT`)
-- Límite más estricto en `/auth/*` (`RATE_LIMIT_AUTH`)
-- Respuesta HTTP 429 con detalle
+- Configurable global limit (`RATE_LIMIT_DEFAULT`)
+- Stricter limit on `/auth/*` (`RATE_LIMIT_AUTH`)
+- HTTP 429 response with details
 
-### Observabilidad básica
-- `GET /health` — estado, versión y timestamp
-- OpenAPI interactivo en `/docs`
+### Basic observability
+- `GET /health` — status, version and timestamp
+- Interactive OpenAPI at `/docs`
 
 ---
 
-## Inicio rápido (5 minutos)
+## Quick start (5 minutes)
 
-### Requisitos
+### Requirements
 - Python 3.11+
-- [uv](https://github.com/astral-sh/uv) o pip
+- [uv](https://github.com/astral-sh/uv) or pip
 
-### 1. Clonar e instalar
+### 1. Clone and install
 
 ```bash
 git clone https://github.com/anidroid1184/forge-api.git
@@ -79,26 +79,26 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-### 2. Configurar entorno
+### 2. Set up the environment
 
 ```bash
 cp .env.example .env
-# Editar SECRET_KEY: openssl rand -hex 32
+# Edit SECRET_KEY: openssl rand -hex 32
 ```
 
-### 3. Ejecutar la API
+### 3. Run the API
 
 ```bash
 forge-api
-# o: uvicorn forge_api.main:app --reload
+# or: uvicorn forge_api.main:app --reload
 ```
 
-La API queda en `http://127.0.0.1:8000`. Documentación: `http://127.0.0.1:8000/docs`.
+The API runs at `http://127.0.0.1:8000`. Documentation: `http://127.0.0.1:8000/docs`.
 
-### 4. Flujo de prueba manual
+### 4. Manual test flow
 
 ```bash
-# Registro
+# Sign up
 curl -s -X POST http://127.0.0.1:8000/api/v1/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"dev@example.com","password":"SecurePass1"}'
@@ -108,47 +108,47 @@ TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"dev@example.com","password":"SecurePass1"}' | jq -r .access_token)
 
-# Crear nota
+# Create a note
 curl -s -X POST http://127.0.0.1:8000/api/v1/notes \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"title":"Primera forja","content":"Contenido de prueba"}'
+  -d '{"title":"First forge","content":"Test content"}'
 ```
 
 ---
 
-## Estructura del proyecto
+## Project structure
 
 ```
 forge-api/
-├── src/forge_api/          # Código fuente
-│   ├── api/                # Rutas y dependencias
-│   ├── core/               # Seguridad y rate limit
-│   ├── models/             # Modelos SQLAlchemy
-│   ├── schemas/            # Esquemas Pydantic
-│   ├── services/           # Lógica de negocio
+├── src/forge_api/          # Source code
+│   ├── api/                # Routes and dependencies
+│   ├── core/               # Security and rate limit
+│   ├── models/             # SQLAlchemy models
+│   ├── schemas/            # Pydantic schemas
+│   ├── services/           # Business logic
 │   ├── config.py
 │   ├── database.py
 │   └── main.py
-├── tests/                  # Tests adversariales con pytest
-├── docs/                   # Arquitectura, seguridad, runbook
-├── site/                   # Landing estática (GitHub Pages)
-└── .github/workflows/      # CI Pages
+├── tests/                  # Adversarial tests with pytest
+├── docs/                   # Architecture, security, runbook
+├── site/                   # Static landing page (GitHub Pages)
+└── .github/workflows/      # Pages CI
 ```
 
 ---
 
 ## Tests
 
-Los tests están diseñados para **atacar** la API, no solo verificar respuestas 200:
+The tests are designed to **attack** the API, not just to check for 200 responses:
 
-| Área | Escenarios |
+| Area | Scenarios |
 |------|------------|
-| Auth | JWT inválido, expirado, firma alterada, subject ausente, usuario inexistente |
-| Ownership | Usuario B intenta CRUD sobre recursos de usuario A |
-| Validación | Payloads oversized, campos extra, título vacío, emails inválidos |
-| Rate limit | Burst en `/auth/register` hasta recibir 429 |
-| Seguridad | Strings de inyección SQL en login (sin bypass) |
+| Auth | Invalid JWT, expired, altered signature, missing subject, nonexistent user |
+| Ownership | User B attempts CRUD on user A's resources |
+| Validation | Oversized payloads, extra fields, empty title, invalid emails |
+| Rate limit | Burst on `/auth/register` until it gets a 429 |
+| Security | SQL injection strings in login (no bypass) |
 
 ```bash
 pytest -v
@@ -156,14 +156,14 @@ pytest -v
 
 ---
 
-## Docker (opcional)
+## Docker (optional)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Healthcheck incluido. Datos SQLite persistidos en volumen `forge_data`.
+Healthcheck included. SQLite data persists in the `forge_data` volume.
 
 ---
 
@@ -178,41 +178,41 @@ Hooks: **ruff** (lint + format), **mypy**, **detect-secrets**, **pip-audit**.
 
 ---
 
-## Documentación adicional
+## Additional documentation
 
-- [docs/architecture.md](docs/architecture.md) — capas, flujos y decisiones de diseño
-- [docs/security.md](docs/security.md) — modelo de amenazas y controles
-- [docs/runbook.md](docs/runbook.md) — operación, incidentes y despliegue
+- [docs/architecture.md](docs/architecture.md) — layers, flows and design decisions
+- [docs/security.md](docs/security.md) — threat model and controls
+- [docs/runbook.md](docs/runbook.md) — operations, incidents and deployment
 
 ---
 
 ## Endpoints
 
-| Método | Ruta | Auth | Descripción |
+| Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/health` | No | Health check |
-| POST | `/api/v1/auth/register` | No | Registro |
+| POST | `/api/v1/auth/register` | No | Sign up |
 | POST | `/api/v1/auth/login` | No | Login → JWT |
-| GET | `/api/v1/notes` | Sí | Listar mis notas |
-| POST | `/api/v1/notes` | Sí | Crear nota |
-| GET | `/api/v1/notes/{id}` | Sí | Obtener nota propia |
-| PATCH | `/api/v1/notes/{id}` | Sí | Actualizar nota propia |
-| DELETE | `/api/v1/notes/{id}` | Sí | Eliminar nota propia |
+| GET | `/api/v1/notes` | Yes | List my notes |
+| POST | `/api/v1/notes` | Yes | Create a note |
+| GET | `/api/v1/notes/{id}` | Yes | Get own note |
+| PATCH | `/api/v1/notes/{id}` | Yes | Update own note |
+| DELETE | `/api/v1/notes/{id}` | Yes | Delete own note |
 
 ---
 
-## Variables de entorno
+## Environment variables
 
-Ver [.env.example](.env.example). **Nunca** commitear `.env` con secretos reales.
-
----
-
-## Licencia
-
-MIT — ver [LICENSE](LICENSE).
+See [.env.example](.env.example). **Never** commit `.env` with real secrets.
 
 ---
 
-## Autor
+## License
 
-Proyecto de portafolio backend Python. Repositorio: [github.com/anidroid1184/forge-api](https://github.com/anidroid1184/forge-api).
+MIT — see [LICENSE](LICENSE).
+
+---
+
+## Author
+
+Python backend portfolio project. Repository: [github.com/anidroid1184/forge-api](https://github.com/anidroid1184/forge-api).
